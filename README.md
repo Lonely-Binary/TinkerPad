@@ -39,7 +39,7 @@ To build them yourself, open any folder in the Arduino IDE and upload it. Each o
 ### Start here
 
 <table>
-<tr><td width="400"><a href="examples/01_HardwareTest"><img src="docs/images/anim/hardwaretest.svg" width="400" alt="Hardware tests"></a></td><td><h3>Hardware tests</h3>Eight small sketches, one per part: the keys, the 16 LEDs, the speaker, the microphone, recording and playing back, the PSRAM and the I²C bus. Run them first when you get a board, so you know every part works before you build anything bigger.<br><br><a href="examples/01_HardwareTest">Code &amp; guide</a></td></tr>
+<tr><td width="400"><a href="examples/01_HardwareTest"><img src="docs/images/anim/hardwaretest.svg" width="400" alt="Hardware tests"></a></td><td><h3>Hardware tests</h3>Nine small sketches, one per part: the keys, the 16 LEDs, the speaker, the microphone, recording and playing back, the PSRAM, the I²C bus and the battery. Run them first when you get a board, so you know every part works before you build anything bigger.<br><br><a href="examples/01_HardwareTest">Code &amp; guide</a></td></tr>
 </table>
 
 ### Games

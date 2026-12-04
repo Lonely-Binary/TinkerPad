@@ -7,7 +7,8 @@
 //
 // On this board you should see:
 //   0x20  PCF8574  (reads the 16 keys)
-//   0x75  IP5306   (battery chip - it may be asleep and not answer)
+//   0x75  IP5306   (battery chip - it may be asleep and not answer;
+//                   plug in the Type-C charging port to wake it)
 
 #include <Wire.h>
 

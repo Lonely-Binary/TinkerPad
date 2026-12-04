@@ -17,9 +17,10 @@ independent: open one, upload it, see it work.
 | `AudioLoopback` | Mic + speaker | Hold any key to record (red LED), release to play back (blue LED) |
 | `PsramTest` | 8 MB PSRAM | Writes and reads back 6 MB, prints how far it got |
 | `Piano` | Speaker + LEDs | Plays a melody; the lit LED follows the pitch |
+| `BatteryTest` | Battery + charger | Prints the battery voltage and whether it is charging |
 
 Open the **Serial Monitor** (115200 baud) to see the text output of
-`I2CScan`, `KeyMatrix`, `Microphone` and `PsramTest`.
+`I2CScan`, `KeyMatrix`, `Microphone`, `PsramTest` and `BatteryTest`.
 
 ---
 
