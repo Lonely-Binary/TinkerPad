@@ -75,6 +75,10 @@ void setup() {
 }
 
 void loop() {
+    // Set them again whenever the IP5306 has forgotten them (it forgets when it
+    // sleeps, and the charging port may be plugged in after setup() has run).
+    ip5306Service(CHARGE_MA, KEEP_POWER_ON);
+
     float v = batteryVolts();
     Serial.printf("Battery %.2f V  ", v);
     if (v < 2.5) {

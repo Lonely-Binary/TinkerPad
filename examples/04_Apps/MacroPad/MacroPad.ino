@@ -22,6 +22,7 @@
 // Needs the "FastLED" library. Everything else comes with the ESP32 core.
 
 #include <Wire.h>
+#include "ip5306.h"
 #include <WiFi.h>
 #include <WebServer.h>
 #include <DNSServer.h>
@@ -386,6 +387,8 @@ void setup() {
 }
 
 void loop() {
+    ip5306Service();    // keep the battery power on, charge the 300 mAh cell at 250 mA
+
     static int heldKey = -1;            // the key we are holding down for the computer
     static int lastRead = -1;           // what findKey() said last time
     static unsigned long changeTime = 0;

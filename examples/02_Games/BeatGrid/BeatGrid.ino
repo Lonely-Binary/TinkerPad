@@ -21,6 +21,7 @@
 // Needs the "FastLED" and "WebSockets" (by Markus Sattler) libraries.
 
 #include <Wire.h>
+#include "ip5306.h"
 #include <WiFi.h>
 #include <WebServer.h>
 #include <DNSServer.h>
@@ -544,6 +545,8 @@ void setup() {
 }
 
 void loop() {
+    ip5306Service();    // keep the battery power on, charge the 300 mAh cell at 250 mA
+
     uint16_t pressed = newPresses();
     int32_t t = songMs() - 1;                      // a pad is read ~1 ms after it was hit
     for (int p = 0; p < NUM_PADS; p++)

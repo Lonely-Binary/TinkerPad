@@ -38,6 +38,7 @@
 // Kenney - all CC0. Songs: see songs.h (add your own there, in jianpu).
 
 #include <Wire.h>
+#include "ip5306.h"
 #include <FastLED.h>
 #include <Preferences.h>
 #include <driver/i2s_std.h>
@@ -447,6 +448,8 @@ void setup() {
 }
 
 void loop() {
+    ip5306Service();    // keep the battery power on, charge the 300 mAh cell at 250 mA
+
     uint16_t pressed = newPresses();
 
     if (screen != MENU && exitHeld()) {

@@ -34,6 +34,7 @@
 // For offline / training / emulator play. Most online modes do not allow macros.
 
 #include <Wire.h>
+#include "ip5306.h"
 #include <WiFi.h>
 #include <WebServer.h>
 #include <DNSServer.h>
@@ -369,6 +370,8 @@ void setup() {
 }
 
 void loop() {
+    ip5306Service();    // keep the battery power on, charge the 300 mAh cell at 250 mA
+
     static int heldKey = -1;                        // last key we acted on
     static int lastRead = -1;
     static unsigned long changeTime = 0;

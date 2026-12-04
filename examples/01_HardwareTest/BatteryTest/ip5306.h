@@ -82,3 +82,29 @@ inline int ip5306ChargeCurrent() {
     int v = ip5306Read(IP5306_CHG_CUR);
     return v < 0 ? -1 : 50 + (v & 0x1F) * 100;
 }
+
+// Call this at the top of loop(). Every 2 seconds it checks that the IP5306
+// keeps its 5 V on and charges at chargeMa, and fixes it if not. Checking
+// again and again matters: the chip forgets both whenever it goes to sleep,
+// and it may only wake up after setup() has run, when the charging port is
+// plugged in. It writes only when something has to change.
+inline void ip5306Service(int chargeMa = 250, bool keepPowerOn = true) {
+    static uint32_t last = 0;
+    static bool first = true;
+    if (!first && millis() - last < 2000) return;
+    first = false;
+    last = millis();
+
+    int ctl = ip5306Read(IP5306_SYS_CTL0);
+    if (ctl < 0) return;                       // asleep: nothing to set
+    int want = keepPowerOn ? (ctl | 0x02) : (ctl & ~0x02);
+    if (want != ctl) ip5306Write(IP5306_SYS_CTL0, want);
+
+    int steps = (chargeMa - 50) / 100;
+    if (steps < 0)  steps = 0;
+    if (steps > 31) steps = 31;
+    int cur = ip5306Read(IP5306_CHG_CUR);
+    if (cur >= 0 && (cur & 0x1F) != steps) {
+        ip5306Write(IP5306_CHG_CUR, (cur & 0xE0) | steps);
+    }
+}

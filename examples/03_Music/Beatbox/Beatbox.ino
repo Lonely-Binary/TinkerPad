@@ -38,6 +38,7 @@
 
 #include <Preferences.h>
 #include <Wire.h>
+#include "ip5306.h"
 
 #include "config.h"
 #include "history.h"
@@ -776,6 +777,8 @@ void setup() {
 }
 
 void loop() {
+    ip5306Service();    // keep the battery power on, charge the 300 mAh cell at 250 mA
+
     if (!g_ready) {
         delay(500);
         return;

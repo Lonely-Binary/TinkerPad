@@ -37,7 +37,8 @@ resistor. It is not connected to the ESP32, so a program cannot read it.
 On battery the IP5306 switches its 5 V off after about 32 seconds when the board draws
 very little: LEDs dark and no sound. `KEEP_POWER_ON` (on by default) tells it not to.
 The IP5306 forgets this whenever the battery is unplugged, so a program has to set it
-again every time it starts. `ip5306.h` has the code to copy into your own sketch.
+again: `ip5306Service()` checks every two seconds and puts it back. `ip5306.h` has the
+code to copy into your own sketch. Every TinkerPad example (games, music, apps) already does.
 
 ## Charge current
 
@@ -45,7 +46,7 @@ TinkerPad comes with a **300 mAh** battery, but the IP5306 starts up set to char
 about 2250 mA, far too fast for a cell that small. `CHARGE_MA` (250 by default) sets it
 lower. With a bigger battery you can raise it, but keep it at or below the battery's
 capacity in mAh. Like the power setting, the IP5306 forgets this when the battery is
-unplugged, so any sketch that charges the battery should set it in `setup()`.
+unplugged, so `ip5306Service()` sets it again too.
 
 ## Run it
 

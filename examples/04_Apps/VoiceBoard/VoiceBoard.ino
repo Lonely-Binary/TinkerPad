@@ -34,6 +34,7 @@
 // is nothing to calibrate.
 
 #include <Wire.h>
+#include "ip5306.h"
 #include <esp_heap_caps.h>
 
 #include "config.h"
@@ -677,6 +678,8 @@ static void serviceNetLed() {
 }
 
 void loop() {
+    ip5306Service();    // keep the battery power on, charge the 300 mAh cell at 250 mA
+
     if (!g_ready) {
         delay(500);
         return;

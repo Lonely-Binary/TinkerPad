@@ -32,6 +32,7 @@
 // To change them see tools/make_sounds.py.
 
 #include <Wire.h>
+#include "ip5306.h"
 #include <FastLED.h>
 #include <driver/i2s_std.h>
 #include "sounds.h"
@@ -407,6 +408,8 @@ void setup() {
 }
 
 void loop() {
+    ip5306Service();    // keep the battery power on, charge the 300 mAh cell at 250 mA
+
     update(newPresses());
 
     static unsigned long lastLed = 0;
