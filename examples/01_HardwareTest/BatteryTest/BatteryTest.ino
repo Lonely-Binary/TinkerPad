@@ -10,12 +10,13 @@
 //     charging and whether the battery is full.
 //
 // The IP5306 may be asleep, and asleep it does not answer on I2C at all.
-// To wake it, plug a cable into TinkerPad's own Type-C charging port (not
-// the ports on the ESP32-S3 board). It stays awake while it charges.
+// That happens when the ESP32-S3 runs from its own USB port and the battery
+// 5 V is off. To wake it, press the power button, or plug a cable into
+// TinkerPad's own Type-C charging port (not the ports on the ESP32-S3 board).
 //
 // The power button (SW2) is wired to the IP5306 KEY pin, not to a GPIO:
-// a short press turns the 5 V output on, a quick double press turns it off.
-// Your program cannot see it being pressed.
+// a short press turns the 5 V output on, a long press (about 2 s) turns it
+// off. ip5306Service() has to run often for the long press to work.
 
 #include <Wire.h>
 #include "ip5306.h"
@@ -65,7 +66,7 @@ void setup() {
         if (ip5306KeepPowerOn(true)) {
             Serial.println("IP5306: 5 V set to stay on");
         } else {
-            Serial.println("IP5306: asleep, could not set it (plug in the Type-C charging port)");
+            Serial.println("IP5306: asleep, could not set it (press the power button, or plug in the Type-C charging port)");
         }
     }
 
@@ -75,9 +76,14 @@ void setup() {
 }
 
 void loop() {
-    // Set them again whenever the IP5306 has forgotten them (it forgets when it
-    // sleeps, and the charging port may be plugged in after setup() has run).
+    // Set them again whenever the IP5306 has forgotten them (the battery may
+    // have been swapped, or the chip may only wake after setup() has run), and
+    // watch the power button. Runs every pass, so loop() must stay quick.
     ip5306Service(CHARGE_MA, KEEP_POWER_ON);
+
+    static uint32_t lastPrint = 0;
+    if (millis() - lastPrint < 2000) return;
+    lastPrint = millis();
 
     float v = batteryVolts();
     Serial.printf("Battery %.2f V  ", v);
@@ -88,7 +94,7 @@ void loop() {
     }
 
     if (!ip5306Awake()) {
-        Serial.println("| IP5306 asleep (plug in the Type-C charging port to wake it)");
+        Serial.println("| IP5306 asleep (press the power button, or plug in the Type-C charging port)");
     } else if (ip5306Full()) {
         Serial.println("| charging done, battery full");
     } else if (ip5306Charging()) {
@@ -96,6 +102,4 @@ void loop() {
     } else {
         Serial.println("| on battery");
     }
-
-    delay(2000);
 }
