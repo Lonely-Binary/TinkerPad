@@ -103,6 +103,9 @@ Arduino IDE. Each example's README lists its exact settings.
 
 ## Pins
 
+The full hardware reference, with every chip, the power behaviour and the known traps, is
+in [`HARDWARE.md`](HARDWARE.md).
+
 | Part | Pins |
 |---|---|
 | Keys (PCF8574, I²C address `0x20`) | SDA **9**, SCL **8** |
@@ -145,8 +148,7 @@ port you plugged into.
 
 ## Not tested yet
 
-The battery voltage reading, the IP5306 charger status and the display connector are on
-the board but do not have working examples yet.
+The display connector is on the board but does not have a working example yet.
 
 ## About ESP32-S3 Blueprints
 

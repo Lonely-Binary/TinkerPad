@@ -16,29 +16,39 @@ IP5306 battery chip: `charging`, `charging done, battery full`, `on battery`, or
 
 > [!IMPORTANT]
 > **The IP5306 may be asleep.** Asleep, it does not answer on I²C at all: it is missing
-> from an I²C scan and this sketch prints `IP5306 asleep`. Pressing the power button
-> does not reliably wake it. **Plug a cable into TinkerPad's own Type-C charging port**
-> (not the ports on the ESP32-S3 board) and it wakes up and stays awake while it charges.
+> from an I²C scan and this sketch prints `IP5306 asleep`. That happens when the
+> ESP32-S3 runs from its own USB port while the battery's 5 V is off. **Press the power
+> button**, or plug a cable into TinkerPad's own Type-C charging port (not the ports on
+> the ESP32-S3 board), and it wakes up.
 
 **Pins:** battery voltage on GPIO3 (through a 100k/100k divider, so the pin sees half).
 IP5306 on I²C at 0x75 (SDA 9, SCL 8).
 
 ## The power button
 
-The button by the battery (SW2) goes straight to the IP5306's KEY pin, through a 10k
-resistor. It is not connected to the ESP32, so a program cannot read it.
+The button by the battery (SW2) goes straight to the IP5306's KEY pin. It is not
+connected to a GPIO, but the ESP32 can still see it held: IP5306 register `0x77`, bit 6.
 
 - **Short press:** turns the 5 V output on, to run the board from the battery.
-- **Quick double press:** turns the 5 V output off. With the charging port plugged in,
-  the output stays on.
+- **Long press (about 2 s):** turns the 5 V output off. With the charging port plugged
+  in, the output stays on.
+
+A new battery may need the charging port plugged in once before the button works.
 
 ## Keeping the power on
 
 On battery the IP5306 switches its 5 V off after about 32 seconds when the board draws
 very little: LEDs dark and no sound. `KEEP_POWER_ON` (on by default) tells it not to.
-The IP5306 forgets this whenever the battery is unplugged, so a program has to set it
-again: `ip5306Service()` checks every two seconds and puts it back. `ip5306.h` has the
-code to copy into your own sketch. Every TinkerPad example (games, music, apps) already does.
+
+That setting has a side effect: it also stops the power button from switching the 5 V
+off. So `ip5306Service()` drops it while the button is held, which lets the long press
+work, and sets it again when you let go. For that it has to run often: call it at the
+top of `loop()` and keep `loop()` free of long `delay()`s.
+
+The IP5306 forgets its settings whenever the battery is unplugged, so a program has to
+set them again: `ip5306Service()` checks every two seconds and puts them back. `ip5306.h`
+has the code to copy into your own sketch. Every TinkerPad example (games, music, apps)
+already does.
 
 ## Charge current
 
