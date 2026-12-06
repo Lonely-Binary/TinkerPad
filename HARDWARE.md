@@ -241,13 +241,20 @@ FPC1, 15-pin 1.0 mm: 1 GND · 2 3V3 · 3 BL · 4 RESET · 5 DC · 6 MISO · 7 SC
 - Display D2 and D3 (FPC pins 10, 11) are **not connected** to the ESP32 (checked on the
   board). Port A's IO1 and IO15 are free for Port A only.
 - Port B's IO48 is also the DevKit's status LED.
-- The display connector has no working example yet.
+- Tested with the Lonely Binary 2.79 inch LCD (`LB_NARROW_279`, NV3007, 428 × 142) at
+  20 MHz, SPI mode 0: TinkerPhone's firmware drives it with the Lonely Binary Display
+  library's driver (`main/display.cpp` there).
+- That panel does **not** answer on MISO: reading the display ID (04h) gives whatever the
+  pull-up or pull-down says. To tell whether a screen is fitted, read BL (IO41) as an
+  input with the internal pull-up: the module's backlight switch holds it low; with nothing
+  on the connector it reads high. (Measured on two boards, one with the screen.)
+- BL is active low on that panel: a module plugged in lights its backlight as soon as IO41
+  is an input or low, before any firmware sets it.
 - GPIO0, 3, 45 and 46 are ESP32-S3 strapping pins. IO3 carries the battery divider
   (about 2 V at boot); it only matters if the JTAG-source eFuse has been changed.
 
 ## 9. Things not tested yet
 
-- The display connector.
 - What `0x77` bits 0, 1 and 7 mean.
 - Whether the IP5306 times the long press from the moment the button goes down, or from
   the moment firmware clears "keep 5 V on". If the latter, examples with long `delay()`s
