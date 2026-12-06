@@ -74,6 +74,9 @@ esp32:esp32:esp32s3:PSRAM=opi,USBMode=default,CDCOnBoot=cdc,UploadMode=cdc,Flash
 - **Power USB-C** (USB1, 6-pin, CC1/CC2 to GND through 5.1k R5/R6): VBUS only, **no data**.
   VBUS → IP5306 VIN (pin 1), with an RC snubber R4 2Ω + C32 10µF and C33 10µF.
 - Battery: PH2.0 2-pin (U28), 1-cell Li-ion, **300 mAh** cell shipped. Battery+ is net `BAT`.
+- **Only the power USB-C (USB1) on the carrier charges the battery.** The DevKit's own USB-C
+  ports power the ESP32 but never reach the IP5306's VIN: hours on them leave the battery
+  exactly as flat as before.
 - Boost: SW (pin 7) → L5 1µH → `BAT`. BAT sense (pin 6) through R1 2.2Ω with C3 22µF;
   C4 22µF on `BAT`.
 - VOUT (pin 8) → **+5V** rail, C6 10µF + C7 100nF. +5V feeds the DevKit 5V pin, the 16
@@ -93,6 +96,7 @@ esp32:esp32:esp32s3:PSRAM=opi,USBMode=default,CDCOnBoot=cdc,UploadMode=cdc,Flash
 | Long press (~2 s) | 5 V off, **only if "keep 5 V on" (CTL0 bit 1) is clear at that moment** |
 | Power USB-C plugged in | 5 V on, charging, and the button **cannot** switch the 5 V off |
 | Power USB-C pulled out | keeps running from the battery, no glitch |
+| Battery at about 3.1 V | switches itself **off about 5 s after power-on**, when Wi-Fi connects and the current peaks (see trap below) |
 | On battery, light load (LEDs dark, no sound), "keep 5 V on" clear | switches itself **off after ~32 s** |
 | 5 V off, not charging | the chip **does not answer on I²C at all** (reads fail / NACK) |
 | Battery unplugged | every register goes back to factory values |
@@ -146,15 +150,25 @@ quick (no `delay()` over a few hundred ms) or the held button is seen late.
   the DevKit's USB, the ESP32 starts long before the IP5306 is switched on.
 - **Settings reset when the battery is unplugged**, so firmware must re-apply them.
 - **Default charge current (~2.25 A) is far too high** for the 300 mAh cell. Always set it.
+- **Charge on the power USB-C, not the DevKit's.** Developing with only the DevKit's USB
+  plugged in, the battery is never charged, and every session on battery runs it further
+  down. A full charge of the 300 mAh cell at 250 mA takes about 1.5 h.
+- **A battery at about 3.1 V switches the board off a few seconds after power-on** (measured:
+  IO3 read 3.11 V; on battery alone the board ran 5-6 s, until Wi-Fi connected, then the 5 V
+  went off). The current peak at Wi-Fi start pulls the cell below the IP5306's low-voltage
+  cut-off. It looks like a firmware or power-button fault; it is a flat battery. Charge it on
+  the power USB-C. Firmware should read IO3 and warn below about 3.4 V.
 - **Testing power with the DevKit's USB plugged in is misleading**: the ESP32 keeps
   running from the computer, so "the LED stayed on" says nothing about the 5 V. Test power
   on the battery alone, and measure +5V (across C6 or C7) with a meter.
 - R2 (10k in series with KEY) is fine: 0Ω and 10k behave the same on several boards.
 - With the 5 V off and nothing plugged in, +5V floats at about 1.x V through the chip
   when the DevKit is removed, and 0 V with it in. That is leakage, not a fault.
-- **Unverified:** an early session read only ~0.1 V on IO3 while the IP5306 was on and
-  ~2.0 V while it was off. Check the solder pads on the back are shorted before trusting
-  the battery voltage reading.
+- **Battery voltage on IO3**: ADC1 channel 2, 12 dB attenuation, times 2 for the divider.
+  Measured 3.11 V on a board with the pads shorted, which matched its behaviour (above).
+  **Unverified:** an early session read only ~0.1 V on IO3 while the IP5306 was on and
+  ~2.0 V while it was off, probably with the pads open: check the solder pads on the back are
+  shorted before trusting the reading, and compare with a meter across the battery once.
 
 ## 5. Keys (sheet 2)
 
