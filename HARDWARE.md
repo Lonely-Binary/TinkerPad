@@ -64,9 +64,8 @@ esp32:esp32:esp32s3:PSRAM=opi,USBMode=default,CDCOnBoot=cdc,UploadMode=cdc,Flash
   and every pin must sit in its own hole. Reversed or shifted by one pin, it can burn.
 - The carrier uses the DevKit's **5V pin (21)** as its +5V rail and 3V3 (pins 1, 2) as
   3V3. USB D+/D- (IO19/IO20) and UART0 (IO43/IO44) are not routed to the carrier.
-- **Unverified:** the DevKitC-1 **v1.1** moved its own RGB LED from GPIO48 to **GPIO38**,
-  which is TinkerPad's key-LED data pin. With a v1.1 DevKit its LED receives the same
-  data as the key chain. On a v1.0 DevKit the onboard LED is on 48, which is also Port B.
+- The DevKitC-1 (v1.1) has its own RGB LED (WS2812) on **GPIO48**, which is also a Port B
+  pin. Using IO48 on Port B also drives that LED.
 
 ## 4. Power (IP5306) — read this before touching power code
 
@@ -195,7 +194,7 @@ quick (no `delay()` over a few hundred ms) or the held button is seen late.
 - **CTRL is tied to A3V3**, so the amp is always on: **there is no hardware mute**. Send
   zeros to be quiet.
 - The amp and the microphone are powered from **3V3** (A3V3 through ferrite L3, mic
-  through L4), not from +5V. AGND and GND are joined by net ties.
+  through L4), not from +5V (confirmed). AGND and GND are joined by net ties.
 - **Microphone:** LMD2718 PDM, **L/R tied to GND → LEFT slot only**. Use the ESP-IDF PDM RX
   driver (`i2s_channel_init_pdm_rx_mode`, `slot_mask = I2S_PDM_SLOT_LEFT`), 16 kHz mono
   in `Microphone.ino`. DATA/CLK through 22Ω.
@@ -226,7 +225,7 @@ FPC1, 15-pin 1.0 mm: 1 GND · 2 3V3 · 3 BL · 4 RESET · 5 DC · 6 MISO · 7 SC
 
 **Traps**
 - Port A's IO1 and IO15 are also display D2/D3; Port B's IO48 is also the DevKit's status
-  LED (v1.0). **Unverified:** on the schematic D2/D3 have no net tie to IO1/IO15 drawn,
+  LED. **Unverified:** on the schematic D2/D3 have no net tie to IO1/IO15 drawn,
   unlike the other display lines. Check on the board before relying on either.
 - The display connector has no working example yet.
 - GPIO0, 3, 45 and 46 are ESP32-S3 strapping pins. IO3 carries the battery divider
