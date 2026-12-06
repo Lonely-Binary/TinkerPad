@@ -220,13 +220,13 @@ FPC1, 15-pin 1.0 mm: 1 GND · 2 3V3 · 3 BL · 4 RESET · 5 DC · 6 MISO · 7 SC
 | MOSI | 11 |
 | MISO | 13 |
 | SCK | 12 |
-| D2 / D3 | 1 / 15 (also Port A) |
+| D2 / D3 | **not connected** |
 | D4 / D5 / D6 / D7 | 7 / 4 / 6 / 5 |
 
 **Traps**
-- Port A's IO1 and IO15 are also display D2/D3; Port B's IO48 is also the DevKit's status
-  LED. **Unverified:** on the schematic D2/D3 have no net tie to IO1/IO15 drawn,
-  unlike the other display lines. Check on the board before relying on either.
+- Display D2 and D3 (FPC pins 10, 11) are **not connected** to the ESP32 (checked on the
+  board). Port A's IO1 and IO15 are free for Port A only.
+- Port B's IO48 is also the DevKit's status LED.
 - The display connector has no working example yet.
 - GPIO0, 3, 45 and 46 are ESP32-S3 strapping pins. IO3 carries the battery divider
   (about 2 V at boot); it only matters if the JTAG-source eFuse has been changed.
@@ -234,7 +234,6 @@ FPC1, 15-pin 1.0 mm: 1 GND · 2 3V3 · 3 BL · 4 RESET · 5 DC · 6 MISO · 7 SC
 ## 9. Things not tested yet
 
 - The display connector.
-- Whether IO1/IO15 really reach display D2/D3 (section 8).
 - What `0x77` bits 0, 1 and 7 mean.
 - Whether the IP5306 times the long press from the moment the button goes down, or from
   the moment firmware clears "keep 5 V on". If the latter, examples with long `delay()`s

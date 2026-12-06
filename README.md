@@ -115,9 +115,8 @@ in [`HARDWARE.md`](HARDWARE.md).
 | Status LED (WS2812) | **48** |
 | Battery voltage | **3**, through a 100k/100k divider. Short the solder pads on the back to connect it |
 | Battery charger (IP5306, I²C `0x75`) | shares SDA 9 / SCL 8 |
-| Display (FPC 15-pin) | BL 41, RESET 42, DC 2, CS 10, MOSI 11, MISO 13, SCK 12, D2 1, D3 15, D4 7, D5 4, D6 6, D7 5 |
+| Display (FPC 15-pin) | BL 41, RESET 42, DC 2, CS 10, MOSI 11, MISO 13, SCK 12, D2 and D3 not connected, D4 7, D5 4, D6 6, D7 5 |
 
-Some pins are shared. Port A uses IO1 and IO15, which are also display D2 and D3.
 Port B's IO48 is also the status LED.
 
 **Key numbering.** Keys, key LEDs and positions all use the same number: 0 is the
